@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Data Retur Barang | PASLAM</title>
+<meta name="description" content="Pantau data retur barang lengkap dengan bukti foto dan video.">
+<meta name="theme-color" content="#0b2a4a">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230b2a4a'/%3E%3Ctext x='50' y='68' font-size='58' font-weight='700' text-anchor='middle' fill='white' font-family='Arial'%3EP%3C/text%3E%3C/svg%3E">
+<style>
+  :root{--navy:#0b2a4a;--blue:#1769d1;--bg:#f2f5f9;--card:#fff;--tx:#1d2733;--mut:#66758a;--bd:#e0e6ee;--ok:#16883f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:Inter,Roboto,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+  button{font:inherit;cursor:pointer}
+  .hide{display:none!important}
+
+  /* header */
+  .hd{background:linear-gradient(135deg,#0b2a4a,#144a85);color:#fff;padding:18px 0 70px}
+  .hd .row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:12px;background:#fff;color:var(--navy);display:grid;place-items:center;font-weight:800;font-size:22px}
+  .brand h1{margin:0;font-size:20px;letter-spacing:.3px}
+  .brand p{margin:0;font-size:13px;opacity:.8}
+  .acts{display:flex;gap:8px;flex-wrap:wrap;position:relative}
+  .btn{border:0;border-radius:9px;padding:10px 16px;font-weight:600;font-size:14px;background:rgba(255,255,255,.14);color:#fff}
+  .btn.w{background:#fff;color:var(--navy)}
+  .btn.b{background:var(--blue);color:#fff}
+  .btn:disabled{opacity:.55}
+  .menu{position:absolute;right:0;top:46px;background:#fff;color:var(--tx);border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.25);width:290px;max-height:70vh;overflow:auto;z-index:30;padding:6px}
+  .menu button{display:flex;justify-content:space-between;width:100%;text-align:left;border:0;background:transparent;padding:11px 12px;border-radius:8px;font-size:14px}
+  .menu button:hover{background:#eef3fa}
+  .menu small{color:var(--mut)}
+  .menu hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
+
+  /* statistik */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:-52px}
+  .st{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--bd);box-shadow:0 4px 14px rgba(11,42,74,.07)}
+  .st b{display:block;font-size:26px;color:var(--navy)}
+  .st span{font-size:13px;color:var(--mut)}
+
+  /* filter */
+  .fl{margin:22px 0 12px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:thin}
+  .chip{flex:0 0 auto;border:1px solid var(--bd);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;color:var(--tx)}
+  .chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .chip em{font-style:normal;opacity:.65;margin-left:4px;font-size:12px}
+  .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .bar input{flex:1 1 240px;border:1px solid var(--bd);border-radius:10px;padding:11px 14px;font-size:15px;background:#fff;min-width:0}
+  .seg{display:flex;border:1px solid var(--bd);border-radius:10px;overflow:hidden;background:#fff}
+  .seg button{border:0;background:transparent;padding:10px 14px;font-size:14px;color:var(--mut)}
+  .seg button.on{background:#e6effb;color:var(--blue);font-weight:600}
+  .reels{border:0;border-radius:10px;padding:10px 16px;font-weight:600;font-size:14px;color:#fff;background:linear-gradient(135deg,#d6249f,#fd5949,#fdc468)}
+  .info{font-size:14px;color:var(--mut);margin:6px 2px 12px}
+
+  /* kartu */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+  .cd{background:var(--card);border:1px solid var(--bd);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .md{position:relative;aspect-ratio:4/3;background:#e8edf3;cursor:pointer;overflow:hidden}
+  .md img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
+  .md:hover img{transform:scale(1.04)}
+  .md .nm{position:absolute;inset:0;display:grid;place-items:center;color:var(--mut);font-size:14px}
+  .bg{position:absolute;bottom:8px;right:8px;display:flex;gap:6px}
+  .bg span{background:rgba(0,0,0,.65);color:#fff;font-size:12px;padding:3px 9px;border-radius:999px;font-weight:600}
+  .play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .play i{width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.55);display:grid;place-items:center;color:#fff;font-style:normal;font-size:22px}
+  .cb{padding:14px;flex:1}
+  .cb h3{margin:0 0 8px;font-size:15.5px;line-height:1.35}
+  .tg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .tg span{font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;background:#e6effb;color:#14539f}
+  .tg span.q{background:#e5f5ea;color:var(--ok)}
+  .mt{font-size:13px;color:var(--mut)}
+  .mt div{margin-top:2px}
+  .cf{display:flex;border-top:1px solid var(--bd)}
+  .cf button{flex:1;border:0;background:#fff;padding:11px;font-size:14px;font-weight:600;color:var(--blue)}
+  .cf button+button{border-left:1px solid var(--bd)}
+  .cf button:hover{background:#f3f7fd}
+
+  /* tabel */
+  .tw{background:#fff;border:1px solid var(--bd);border-radius:14px;overflow:auto}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:860px}
+  th{background:#f5f8fc;text-align:left;padding:11px 12px;font-size:12.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;position:sticky;top:0}
+  td{padding:10px 12px;border-top:1px solid var(--bd);vertical-align:top}
+  td button{border:1px solid var(--bd);background:#fff;border-radius:7px;padding:4px 10px;font-size:13px;color:var(--blue);margin-right:4px}
+  .more{display:block;margin:22px auto 40px;border:1px solid var(--bd);background:#fff;border-radius:10px;padding:11px 26px;font-weight:600;color:var(--blue)}
+  .empty,.err{padding:48px 16px;text-align:center;color:var(--mut)}
+  .err b{color:#c62828;display:block;margin-bottom:6px}
+  .sk{height:290px;border-radius:14px;background:linear-gradient(90deg,#e8edf3,#f4f7fa,#e8edf3);background-size:200% 100%;animation:sh 1.2s infinite}
+  @keyframes sh{to{background-position:-200% 0}}
+  footer{text-align:center;color:var(--mut);font-size:12.5px;padding:10px 0 30px}
+
+  /* sandi */
+  .lock{max-width:360px;margin:12vh auto;background:#fff;padding:26px;border-radius:16px;border:1px solid var(--bd);text-align:center;box-shadow:0 10px 40px rgba(11,42,74,.1)}
+  .lock input{width:100%;margin:14px 0;padding:12px;border:1px solid var(--bd);border-radius:10px;font-size:16px}
+  .lock .btn{width:100%}
+  .lock p{color:#c62828;font-size:14px;margin:0 0 10px}
+
+  /* pemutar layar penuh */
+  .ov{position:fixed;inset:0;background:#000;z-index:50;color:#fff;display:flex;flex-direction:column}
+  .ov .top{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;padding-top:calc(10px + env(safe-area-inset-top));background:linear-gradient(#000c,transparent);position:absolute;top:0;left:0;right:0;z-index:3}
+  .ov .ttl{font-size:14px;min-width:0}
+  .ov .ttl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ov .ttl small{opacity:.75}
+  .ov .ctl{display:flex;gap:8px;flex:0 0 auto}
+  .ib{width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px;display:grid;place-items:center;text-decoration:none}
+  .stage{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;position:relative}
+  .stage img{max-width:100%;max-height:100%;object-fit:contain;touch-action:pinch-zoom}
+  .stage iframe{width:100%;height:100%;border:0;background:#000}
+  .nv{position:absolute;top:50%;transform:translateY(-50%);width:46px;height:64px;border:0;background:rgba(255,255,255,.16);color:#fff;font-size:28px;z-index:3}
+  .nv.l{left:0;border-radius:0 10px 10px 0}.nv.r{right:0;border-radius:10px 0 0 10px}
+  .cap{position:absolute;left:0;right:0;bottom:0;padding:30px 16px calc(16px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000d);font-size:13.5px;z-index:2;pointer-events:none}
+  .cap b{display:block;font-size:16px;margin-bottom:4px}
+  .cap .tg span{background:rgba(255,255,255,.2);color:#fff}
+  .ctr{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));right:14px;z-index:3;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:999px;font-size:12px}
+
+  /* mode reels */
+  .feed{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;-webkit-overflow-scrolling:touch}
+  .sl{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .sl img{max-width:100%;max-height:100%;object-fit:contain}
+  .sl .vf{position:absolute;left:0;right:0;top:12%;bottom:26%}
+  .sl .vf iframe{width:100%;height:100%;border:0;background:#000}
+  .sl .hint{color:#fff9;font-size:14px}
+  .rtip{position:absolute;bottom:calc(14px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:4;background:rgba(0,0,0,.6);padding:6px 14px;border-radius:999px;font-size:12.5px;pointer-events:none;transition:opacity .6s}
+  @media(max-width:560px){.hd{padding-bottom:64px}.menu{right:auto;left:0}}
+</style>
+</head>
+<body>
+
+<!-- konfigurasi: ganti alamat di bawah dengan URL /exec dari Apps Script Anda -->
+<script>
+const API_URL = 'GANTI_DENGAN_URL_EXEC_APPS_SCRIPT';
+const NAMA_SITUS = 'PASLAM';
+</script>
+
+<div id="vLock" class="lock hide">
+  <div class="logo" style="margin:0 auto 10px;background:var(--navy);color:#fff">P</div>
+  <h2 style="margin:0">Data Retur Barang</h2>
+  <input id="pw" type="password" placeholder="Masukkan sandi" onkeydown="if(event.key==='Enter')unlock()">
+  <p id="lockErr" class="hide">Sandi salah.</p>
+  <button class="btn b" onclick="unlock()">Buka</button>
+</div>
+
+<div id="vMain" class="hide">
+  <header class="hd"><div class="wrap">
+    <div class="row">
+      <div class="brand">
+        <div class="logo">P</div>
+        <div><h1>DATA RETUR BARANG</h1><p>Bukti foto &amp; video retur toko ke gudang</p></div>
+      </div>
+      <div class="acts">
+        <button class="btn" onclick="muat()">↻ Muat ulang</button>
+        <button class="btn w" id="bDl" onclick="toggleMenu(event)">⬇ Download Excel ▾</button>
+        <div class="menu hide" id="menu"></div>
+      </div>
+    </div>
+  </div></header>
+
+  <div class="wrap">
+    <div class="stats" id="stats"></div>
+
+    <div class="fl">
+      <div class="chips" id="chips"></div>
+      <div class="bar">
+        <input id="q" type="search" placeholder="Cari produk, barcode, kontener, atau PIC" oninput="onQ()">
+        <div class="seg">
+          <button id="sgC" class="on" onclick="setMode('kartu')">Kartu</button>
+          <button id="sgT" onclick="setMode('tabel')">Tabel</button>
+        </div>
+        <button class="reels" onclick="openReels()">▶ Mode Reels</button>
+      </div>
+    </div>
+
+    <div class="info" id="info"></div>
+    <div id="content"></div>
+    <button class="more hide" id="bMore" onclick="lagi()">Tampilkan lebih banyak</button>
+    <footer>© <span id="yr"></span> <span id="nm"></span> · Data diperbarui otomatis dari sistem retur</footer>
+  </div>
+</div>
+
+<!-- pemutar layar penuh -->
+<div class="ov hide" id="vw">
+  <div class="top">
+    <div class="ttl"><b id="vwT"></b><small id="vwS"></small></div>
+    <div class="ctl">
+      <a class="ib" id="vwA" target="_blank" rel="noopener" title="Buka di Drive">↗</a>
+      <button class="ib" onclick="fsToggle($('vw'))" title="Layar penuh">⛶</button>
+      <button class="ib" onclick="closeOv()" title="Tutup">✕</button>
+    </div>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="cap" id="cap"></div>
+  <div class="ctr" id="ctr"></div>
+</div>
+
+<!-- mode reels -->
+<div class="ov hide" id="rl">
+  <div class="top">
+    <div class="ttl"><b>Mode Reels</b><small id="rlS"></small></div>
+    <div class="ctl">
+      <button class="ib" onclick="fsToggle($('rl'))" title="Layar penuh">⛶</button>
+      <button class="ib" onclick="closeOv()" title="Tutup">✕</button>
+    </div>
+  </div>
+  <div class="feed" id="feed"></div>
+  <div class="rtip" id="rtip">Geser ke atas / bawah</div>
+</div>
+
+<script>
+const PER = 24;
+let DATA = [], VIEW = [], TRIP = '', MODE = 'kartu', SHOWN = 0, PW = sessionStorage.getItem('pw') || '', TQ = null;
+let VW = { r: null, s: [], i: 0 }, OVSTATE = false, IO = null;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const show = (id, on) => $(id).classList.toggle('hide', !on);
+const th = (id, w) => 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + w;
+const th2 = (id, w) => 'https://lh3.googleusercontent.com/d/' + id + '=w' + w;
+const imgTag = (id, w, extra) => '<img ' + (extra || '') + ' src="' + th(id, w) + '" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=\'' + th2(id, w) + '\'}" alt="">';
+const gview = id => 'https://drive.google.com/file/d/' + id + '/view';
+const slides = r => r.foto.map(id => ({ t: 'f', id })).concat(r.video.map(id => ({ t: 'v', id })));
+
+async function api(p) {
+  const u = new URL(API_URL);
+  Object.keys(p).forEach(k => u.searchParams.set(k, p[k]));
+  const r = await fetch(u.toString());
+  if (!r.ok) throw new Error('Server menjawab ' + r.status);
+  return r.json();
+}
+
+/* ---------- mulai ---------- */
+(async function () {
+  $('yr').textContent = new Date().getFullYear(); $('nm').textContent = NAMA_SITUS;
+  if (API_URL.indexOf('GANTI') === 0) return fatal('Alamat API belum diisi', 'Isi <code>API_URL</code> di bagian atas file index.html dengan URL /exec dari Apps Script.');
+  try {
+    const c = await api({ api: 'config' });
+    if (c.perluSandi && !PW) return show('vLock', true);
+    await muat();
+  } catch (e) { fatal('Tidak bisa terhubung ke data', esc(e.message)); }
+})();
+
+function fatal(t, d) {
+  show('vMain', true);
+  $('stats').innerHTML = ''; $('chips').innerHTML = '';
+  $('content').innerHTML = '<div class="err"><b>' + t + '</b>' + d + '<br><br><button class="btn b" onclick="muat()">Coba lagi</button></div>';
+}
+async function unlock() {
+  PW = $('pw').value; show('lockErr', false);
+  try {
+    const r = await api({ api: 'data', pw: PW });
+    if (!r.ok) { show('lockErr', true); return; }
+    sessionStorage.setItem('pw', PW); show('vLock', false); terapkan(r.rows); show('vMain', true);
+  } catch (e) { $('lockErr').textContent = e.message; show('lockErr', true); }
+}
+async function muat() {
+  show('vMain', true);
+  $('content').innerHTML = '<div class="grid"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>';
+  try {
+    const r = await api({ api: 'data', pw: PW });
+    if (!r.ok) {
+      if (r.error === 'SANDI_SALAH') { sessionStorage.removeItem('pw'); PW = ''; show('vMain', false); show('vLock', true); return; }
+      throw new Error(r.error);
+    }
+    terapkan(r.rows);
+  } catch (e) { fatal('Gagal memuat data', esc(e.message)); }
+}
+function terapkan(rows) { DATA = rows; renderStats(); renderChips(); filter(); }
+
+/* ---------- statistik & filter ---------- */
+function tripList() {
+  const set = {}; DATA.forEach(r => { if (r.trip) set[r.trip] = (set[r.trip] || 0) + 1; });
+  return Object.keys(set).sort((a, b) => parseInt(a.replace(/\D/g, '')) - parseInt(b.replace(/\D/g, ''))).map(t => ({ t: t, n: set[t] }));
+}
+function renderStats() {
+  const q = DATA.reduce((a, r) => a + r.qty, 0), last = DATA[0];
+  $('stats').innerHTML =
+    '<div class="st"><b>' + DATA.length + '</b><span>Total item retur</span></div>' +
+    '<div class="st"><b>' + q + '</b><span>Total qty</span></div>' +
+    '<div class="st"><b>' + tripList().length + '</b><span>Trip tercatat</span></div>' +
+    '<div class="st"><b style="font-size:18px;padding-top:6px">' + (last ? esc(last.tgl) : '-') + '</b><span>Input terakhir' + (last ? ' · ' + esc(last.jam) : '') + '</span></div>';
+}
+function renderChips() {
+  $('chips').innerHTML = '<button class="chip ' + (TRIP ? '' : 'on') + '" onclick="setTrip(\'\')">Semua trip<em>' + DATA.length + '</em></button>' +
+    tripList().map(x => '<button class="chip ' + (TRIP === x.t ? 'on' : '') + '" onclick="setTrip(\'' + x.t + '\')">' + esc(x.t) + '<em>' + x.n + '</em></button>').join('');
+}
+function setTrip(t) { TRIP = t; renderChips(); filter(); }
+function onQ() { clearTimeout(TQ); TQ = setTimeout(filter, 250); }
+function setMode(m) { MODE = m; $('sgC').classList.toggle('on', m === 'kartu'); $('sgT').classList.toggle('on', m === 'tabel'); filter(); }
+
+function filter() {
+  const q = $('q').value.trim().toLowerCase();
+  VIEW = DATA.filter(r => (!TRIP || r.trip === TRIP) &&
+    (!q || [r.produk, r.barcode, r.sku, r.kont, r.pic, r.id].join(' ').toLowerCase().indexOf(q) >= 0));
+  const qty = VIEW.reduce((a, r) => a + r.qty, 0);
+  $('info').innerHTML = '<b>' + VIEW.length + '</b> item · total qty <b>' + qty + '</b>' + (TRIP ? ' · ' + esc(TRIP) : '');
+  SHOWN = 0; $('content').innerHTML = '';
+  if (!VIEW.length) { $('content').innerHTML = '<div class="empty">Tidak ada data yang cocok.</div>'; show('bMore', false); return; }
+  if (MODE === 'tabel') $('content').innerHTML = '<div class="tw"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>Trip</th><th>Kontener</th><th>Produk</th><th>Barcode</th><th>Qty</th><th>PIC</th><th>Bukti</th></tr></thead><tbody id="tb"></tbody></table></div>';
+  else $('content').innerHTML = '<div class="grid" id="gr"></div>';
+  lagi();
+}
+
+/* ---------- daftar ---------- */
+function kartu(r, i) {
+  const s = slides(r), nF = r.foto.length, nV = r.video.length;
+  const cover = nF ? imgTag(r.foto[0], 500, 'loading="lazy"') : '<div class="nm">' + (nV ? 'Video bukti' : 'Tanpa media') + '</div>';
+  return '<div class="cd"><div class="md" onclick="openViewer(' + i + ',0)">' + cover +
+    (!nF && nV ? '' : '') + (nV ? '<div class="play"><i>▶</i></div>' : '') +
+    '<div class="bg">' + (nF ? '<span>📷 ' + nF + '</span>' : '') + (nV ? '<span>🎬 ' + nV + '</span>' : '') + '</div></div>' +
+    '<div class="cb"><h3>' + esc(r.produk) + '</h3>' +
+    '<div class="tg"><span>' + esc(r.trip || '-') + '</span><span>' + esc(r.kont || '-') + '</span><span class="q">Qty ' + r.qty + '</span></div>' +
+    '<div class="mt">' + (r.barcode ? '<div>Barcode: ' + esc(r.barcode) + '</div>' : '') + (r.sku ? '<div>SKU: ' + esc(r.sku) + '</div>' : '') +
+    '<div>Stok sistem: ' + r.stok + '</div><div>PIC: ' + esc(r.pic) + '</div><div>' + esc(r.tgl) + ' · ' + esc(r.jam) + '</div></div></div>' +
+    (s.length ? '<div class="cf">' + (nF ? '<button onclick="openViewer(' + i + ',0)">Lihat foto</button>' : '') +
+      (nV ? '<button onclick="openViewer(' + i + ',' + nF + ')">Putar video</button>' : '') + '</div>' : '') + '</div>';
+}
+function baris(r, i) {
+  const nF = r.foto.length, nV = r.video.length;
+  return '<tr><td>' + esc(r.tgl) + '</td><td>' + esc(r.jam) + '</td><td>' + esc(r.trip) + '</td><td>' + esc(r.kont) + '</td><td>' + esc(r.produk) + '</td><td>' + esc(r.barcode || r.sku) + '</td><td><b>' + r.qty + '</b></td><td>' + esc(r.pic) + '</td><td>' +
+    (nF ? '<button onclick="openViewer(' + i + ',0)">📷 ' + nF + '</button>' : '') + (nV ? '<button onclick="openViewer(' + i + ',' + nF + ')">🎬 ' + nV + '</button>' : '') + '</td></tr>';
+}
+function lagi() {
+  const part = VIEW.slice(SHOWN, SHOWN + PER);
+  const html = part.map((r, k) => MODE === 'tabel' ? baris(r, SHOWN + k) : kartu(r, SHOWN + k)).join('');
+  $(MODE === 'tabel' ? 'tb' : 'gr').insertAdjacentHTML('beforeend', html);
+  SHOWN += part.length; show('bMore', SHOWN < VIEW.length);
+}
+
+/* ---------- layar penuh ---------- */
+function fsToggle(el) {
+  const d = document;
+  if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  else { const f = el.requestFullscreen || el.webkitRequestFullscreen; if (f) f.call(el); }
+}
+function pushOv() { if (!OVSTATE) { history.pushState({ ov: 1 }, ''); OVSTATE = true; } }
+function closeOv() { if (OVSTATE) history.back(); else hideOv(); }
+function hideOv() {
+  OVSTATE = false;
+  const d = document; if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+  show('vw', false); show('rl', false); $('stage').innerHTML = ''; $('feed').innerHTML = '';
+  if (IO) { IO.disconnect(); IO = null; }
+}
+window.addEventListener('popstate', hideOv);
+
+/* ---------- pemutar satu item ---------- */
+function openViewer(i, k) {
+  VW = { r: VIEW[i], s: slides(VIEW[i]), i: k || 0 };
+  if (!VW.s.length) return;
+  pushOv(); show('vw', true); vwRender();
+}
+function vwRender() {
+  const r = VW.r, s = VW.s[VW.i];
+  $('vwT').textContent = r.produk;
+  $('vwS').textContent = r.trip + ' · ' + r.kont + ' · Qty ' + r.qty;
+  $('vwA').href = gview(s.id);
+  $('stage').innerHTML = (s.t === 'f' ? imgTag(s.id, 2000) :
+    '<iframe src="https://drive.google.com/file/d/' + s.id + '/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>') +
+    (VW.s.length > 1 ? '<button class="nv l" onclick="vwGo(-1)">‹</button><button class="nv r" onclick="vwGo(1)">›</button>' : '');
+  $('ctr').textContent = (VW.i + 1) + ' / ' + VW.s.length + (s.t === 'v' ? ' · Video' : ' · Foto');
+  $('cap').innerHTML = '<b>' + esc(r.produk) + '</b><div class="tg"><span>' + esc(r.trip) + '</span><span>' + esc(r.kont) + '</span><span>Qty ' + r.qty + '</span></div>' +
+    'PIC ' + esc(r.pic) + ' · ' + esc(r.tgl) + ' ' + esc(r.jam);
+  $('cap').style.display = s.t === 'v' ? 'none' : '';
+}
+function vwGo(n) { VW.i = (VW.i + n + VW.s.length) % VW.s.length; vwRender(); }
+(function () {                         // geser jari kiri/kanan & keyboard
+  let x0 = null;
+  const st = $('stage');
+  st.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+  st.addEventListener('touchend', e => {
+    if (x0 == null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null;
+    if (Math.abs(dx) > 60 && VW.s.length > 1) vwGo(dx < 0 ? 1 : -1);
+  });
+  document.addEventListener('keydown', e => {
+    if (!$('vw').classList.contains('hide')) {
+      if (e.key === 'Escape') closeOv(); else if (e.key === 'ArrowRight') vwGo(1); else if (e.key === 'ArrowLeft') vwGo(-1);
+      else if (e.key === 'f') fsToggle($('vw'));
+    } else if (!$('rl').classList.contains('hide') && e.key === 'Escape') closeOv();
+  });
+})();
+
+/* ---------- mode reels: geser vertikal seperti Instagram ---------- */
+function openReels() {
+  const items = [];
+  VIEW.slice(0, 80).forEach(r => slides(r).forEach(s => items.push({ r: r, s: s })));
+  if (!items.length) { alert('Tidak ada foto atau video pada data yang sedang ditampilkan.'); return; }
+  pushOv(); show('rl', true);
+  $('rlS').textContent = items.length + ' media' + (TRIP ? ' · ' + TRIP : '');
+  $('feed').innerHTML = items.map((x, k) =>
+    '<section class="sl" data-k="' + k + '" data-t="' + x.s.t + '" data-id="' + x.s.id + '">' +
+    (x.s.t === 'f' ? imgTag(x.s.id, 1600, k > 1 ? 'loading="lazy"' : '') : '<div class="vf"></div><div class="hint">Memuat video...</div>') +
+    '<div class="cap"><b>' + esc(x.r.produk) + '</b><div class="tg"><span>' + esc(x.r.trip) + '</span><span>' + esc(x.r.kont) + '</span><span>Qty ' + x.r.qty + '</span></div>PIC ' + esc(x.r.pic) + ' · ' + esc(x.r.tgl) + ' ' + esc(x.r.jam) + '</div></section>').join('');
+  if (IO) IO.disconnect();
+  IO = new IntersectionObserver(es => es.forEach(e => {      // video dimuat hanya saat sedang terlihat
+    const el = e.target; if (el.dataset.t !== 'v') return;
+    const box = el.querySelector('.vf');
+    if (e.isIntersecting) { if (!box.firstChild) { box.innerHTML = '<iframe src="https://drive.google.com/file/d/' + el.dataset.id + '/preview" allow="autoplay; fullscreen" allowfullscreen></iframe>'; el.querySelector('.hint').style.display = 'none'; } }
+    else { box.innerHTML = ''; el.querySelector('.hint').style.display = ''; }
+  }), { root: $('feed'), threshold: 0.6 });
+  $('feed').querySelectorAll('.sl').forEach(el => IO.observe(el));
+  $('feed').scrollTop = 0;
+  $('rtip').style.opacity = 1; setTimeout(() => $('rtip').style.opacity = 0, 3500);
+}
+
+/* ---------- download Excel ---------- */
+function toggleMenu(e) {
+  e.stopPropagation();
+  const m = $('menu');
+  if (!m.classList.contains('hide')) return show('menu', false);
+  const cnt = {}; DATA.forEach(r => { cnt[r.trip] = (cnt[r.trip] || 0) + 1; });
+  let h = '<button onclick="unduh(\'SEMUA\')">Semua trip (1 sheet)<small>' + DATA.length + '</small></button>' +
+    '<button onclick="unduh(\'PISAH\')">Semua trip, sheet per trip + rekap<small>Direkomendasikan</small></button>';
+  if (TRIP || $('q').value.trim()) h += '<button onclick="unduh(\'FILTER\')">Sesuai tampilan saat ini<small>' + VIEW.length + '</small></button>';
+  h += '<hr>' + tripList().map(x => '<button onclick="unduh(\'' + x.t + '\')">Hanya ' + esc(x.t) + '<small>' + x.n + ' item</small></button>').join('');
+  m.innerHTML = h; show('menu', true);
+}
+document.addEventListener('click', () => show('menu', false));
+
+function loadXLSX() {
+  return new Promise((ok, no) => {
+    if (window.XLSX) return ok();
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
+    s.onload = ok; s.onerror = () => no(new Error('Library Excel gagal dimuat. Cek koneksi internet.'));
+    document.head.appendChild(s);
+  });
+}
+const HEAD = ['Tanggal', 'Jam', 'PIC', 'Trip', 'No Kontener/Dus/Karung', 'Barcode', 'SKU', 'Nama Produk', 'Stok Sistem', 'Qty Retur', 'Link Foto', 'Link Video'];
+function aoa(rows) {
+  return [HEAD].concat(rows.slice().reverse().map(r => [r.tgl, r.jam, r.pic, r.trip, r.kont, r.barcode, r.sku, r.produk, r.stok, r.qty,
+    r.foto.map(gview).join('\n'), r.video.map(gview).join('\n')]));
+}
+function sheetOf(rows) {
+  const ws = XLSX.utils.aoa_to_sheet(aoa(rows));
+  ws['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 9 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 46 }, { wch: 11 }, { wch: 10 }, { wch: 46 }, { wch: 46 }];
+  ws['!freeze'] = { xSplit: 0, ySplit: 1 };
+  return ws;
+}
+async function unduh(mode) {
+  show('menu', false);
+  const b = $('bDl'), old = b.textContent; b.disabled = true; b.textContent = 'Menyiapkan...';
+  try {
+    await loadXLSX();
+    const wb = XLSX.utils.book_new(); let label;
+    if (mode === 'SEMUA') { label = 'SEMUA_TRIP'; XLSX.utils.book_append_sheet(wb, sheetOf(DATA), 'SEMUA TRIP'); }
+    else if (mode === 'FILTER') { label = (TRIP ? TRIP.replace(/\s+/g, '') : 'FILTER'); XLSX.utils.book_append_sheet(wb, sheetOf(VIEW), 'DATA'); }
+    else if (mode === 'PISAH') {
+      label = 'PER_TRIP';
+      const rk = [['Trip', 'Jumlah Item', 'Total Qty Retur']];
+      tripList().forEach(x => { const rs = DATA.filter(r => r.trip === x.t); rk.push([x.t, rs.length, rs.reduce((a, r) => a + r.qty, 0)]); });
+      rk.push(['TOTAL', DATA.length, DATA.reduce((a, r) => a + r.qty, 0)]);
+      const w0 = XLSX.utils.aoa_to_sheet(rk); w0['!cols'] = [{ wch: 14 }, { wch: 14 }, { wch: 18 }];
+      XLSX.utils.book_append_sheet(wb, w0, 'REKAP');
+      tripList().forEach(x => XLSX.utils.book_append_sheet(wb, sheetOf(DATA.filter(r => r.trip === x.t)), x.t.substring(0, 31)));
+    } else { label = mode.replace(/\s+/g, ''); XLSX.utils.book_append_sheet(wb, sheetOf(DATA.filter(r => r.trip === mode)), mode.substring(0, 31)); }
+    const d = new Date(), p = n => (n < 10 ? '0' : '') + n;
+    XLSX.writeFile(wb, 'RETUR_' + label + '_' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '.xlsx');
+  } catch (e) { alert('Gagal membuat Excel: ' + e.message); }
+  b.disabled = false; b.textContent = old;
+}
+</script>
+</body>
+</html>
