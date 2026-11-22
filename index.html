@@ -131,7 +131,7 @@
 
 <!-- konfigurasi: ganti alamat di bawah dengan URL /exec dari Apps Script Anda -->
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycby2B--l_KSUgYrMyypyP3ZPjQRN4WLAhKnp608XvOOSDBI7F4i05jZkmbJEtHFwoL4_/exec';
+const API_URL = 'GANTI_DENGAN_URL_EXEC_APPS_SCRIPT';
 const NAMA_SITUS = 'PASLAM';
 </script>
 
@@ -223,7 +223,7 @@ const gview = id => 'https://drive.google.com/file/d/' + id + '/view';
 const slides = r => r.foto.map(id => ({ t: 'f', id })).concat(r.video.map(id => ({ t: 'v', id })));
 
 async function api(p) {
-  const u = new URL(https://script.google.com/macros/s/AKfycby2B--l_KSUgYrMyypyP3ZPjQRN4WLAhKnp608XvOOSDBI7F4i05jZkmbJEtHFwoL4_/exec);
+  const u = new URL(API_URL);
   Object.keys(p).forEach(k => u.searchParams.set(k, p[k]));
   const r = await fetch(u.toString());
   if (!r.ok) throw new Error('Server menjawab ' + r.status);
@@ -233,7 +233,7 @@ async function api(p) {
 /* ---------- mulai ---------- */
 (async function () {
   $('yr').textContent = new Date().getFullYear(); $('nm').textContent = NAMA_SITUS;
-  if (API_URL.indexOf('https://script.google.com/macros/s/AKfycby2B--l_KSUgYrMyypyP3ZPjQRN4WLAhKnp608XvOOSDBI7F4i05jZkmbJEtHFwoL4_/exec') === 0) return fatal(https://script.google.com/macros/s/AKfycby2B--l_KSUgYrMyypyP3ZPjQRN4WLAhKnp608XvOOSDBI7F4i05jZkmbJEtHFwoL4_/exec);
+  if (API_URL.indexOf('GANTI') === 0) return fatal('Alamat API belum diisi', 'Isi <code>API_URL</code> di bagian atas file index.html dengan URL /exec dari Apps Script.');
   try {
     const c = await api({ api: 'config' });
     if (c.perluSandi && !PW) return show('vLock', true);
