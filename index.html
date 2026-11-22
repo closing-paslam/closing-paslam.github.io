@@ -72,6 +72,8 @@
   .tg span.q{background:#e5f5ea;color:var(--ok)}
   .mt{font-size:13px;color:var(--mut)}
   .mt div{margin-top:2px}
+  .nt{margin-top:8px;padding:7px 10px;background:#fff8e1;border-left:3px solid #f5b400;border-radius:6px;font-size:13px;color:#5a4a00;white-space:pre-wrap;word-break:break-word}
+  td.ct{max-width:260px;white-space:pre-wrap;word-break:break-word}
   .cf{display:flex;border-top:1px solid var(--bd)}
   .cf button{flex:1;border:0;background:#fff;padding:11px;font-size:14px;font-weight:600;color:var(--blue)}
   .cf button+button{border-left:1px solid var(--bd)}
@@ -129,7 +131,7 @@
 
 <!-- konfigurasi: ganti alamat di bawah dengan URL /exec dari Apps Script Anda -->
 <script>
-const API_URL = 'https://script.google.com/macros/s/AKfycby2B--l_KSUgYrMyypyP3ZPjQRN4WLAhKnp608XvOOSDBI7F4i05jZkmbJEtHFwoL4_/exec';
+const API_URL = 'GANTI_DENGAN_URL_EXEC_APPS_SCRIPT';
 const NAMA_SITUS = 'PASLAM';
 </script>
 
@@ -162,7 +164,7 @@ const NAMA_SITUS = 'PASLAM';
     <div class="fl">
       <div class="chips" id="chips"></div>
       <div class="bar">
-        <input id="q" type="search" placeholder="Cari produk, barcode, kontener, atau PIC" oninput="onQ()">
+        <input id="q" type="search" placeholder="Cari produk, barcode, kontener, PIC, atau catatan" oninput="onQ()">
         <div class="seg">
           <button id="sgC" class="on" onclick="setMode('kartu')">Kartu</button>
           <button id="sgT" onclick="setMode('tabel')">Tabel</button>
@@ -290,12 +292,12 @@ function setMode(m) { MODE = m; $('sgC').classList.toggle('on', m === 'kartu'); 
 function filter() {
   const q = $('q').value.trim().toLowerCase();
   VIEW = DATA.filter(r => (!TRIP || r.trip === TRIP) &&
-    (!q || [r.produk, r.barcode, r.sku, r.kont, r.pic, r.id].join(' ').toLowerCase().indexOf(q) >= 0));
+    (!q || [r.produk, r.barcode, r.sku, r.kont, r.pic, r.id, r.catatan].join(' ').toLowerCase().indexOf(q) >= 0));
   const qty = VIEW.reduce((a, r) => a + r.qty, 0);
   $('info').innerHTML = '<b>' + VIEW.length + '</b> item · total qty <b>' + qty + '</b>' + (TRIP ? ' · ' + esc(TRIP) : '');
   SHOWN = 0; $('content').innerHTML = '';
   if (!VIEW.length) { $('content').innerHTML = '<div class="empty">Tidak ada data yang cocok.</div>'; show('bMore', false); return; }
-  if (MODE === 'tabel') $('content').innerHTML = '<div class="tw"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>Trip</th><th>Kontener</th><th>Produk</th><th>Barcode</th><th>Qty</th><th>PIC</th><th>Bukti</th></tr></thead><tbody id="tb"></tbody></table></div>';
+  if (MODE === 'tabel') $('content').innerHTML = '<div class="tw"><table><thead><tr><th>Tanggal</th><th>Jam</th><th>Trip</th><th>Kontener</th><th>Produk</th><th>Barcode</th><th>Qty</th><th>PIC</th><th>Catatan</th><th>Bukti</th></tr></thead><tbody id="tb"></tbody></table></div>';
   else $('content').innerHTML = '<div class="grid" id="gr"></div>';
   lagi();
 }
@@ -310,13 +312,14 @@ function kartu(r, i) {
     '<div class="cb"><h3>' + esc(r.produk) + '</h3>' +
     '<div class="tg"><span>' + esc(r.trip || '-') + '</span><span>' + esc(r.kont || '-') + '</span><span class="q">Qty ' + r.qty + '</span></div>' +
     '<div class="mt">' + (r.barcode ? '<div>Barcode: ' + esc(r.barcode) + '</div>' : '') + (r.sku ? '<div>SKU: ' + esc(r.sku) + '</div>' : '') +
-    '<div>Stok sistem: ' + r.stok + '</div><div>PIC: ' + esc(r.pic) + '</div><div>' + esc(r.tgl) + ' · ' + esc(r.jam) + '</div></div></div>' +
+    '<div>Stok sistem: ' + r.stok + '</div><div>PIC: ' + esc(r.pic) + '</div><div>' + esc(r.tgl) + ' · ' + esc(r.jam) + '</div></div>' +
+    (r.catatan ? '<div class="nt">📝 ' + esc(r.catatan) + '</div>' : '') + '</div>' +
     (s.length ? '<div class="cf">' + (nF ? '<button onclick="openViewer(' + i + ',0)">Lihat foto</button>' : '') +
       (nV ? '<button onclick="openViewer(' + i + ',' + nF + ')">Putar video</button>' : '') + '</div>' : '') + '</div>';
 }
 function baris(r, i) {
   const nF = r.foto.length, nV = r.video.length;
-  return '<tr><td>' + esc(r.tgl) + '</td><td>' + esc(r.jam) + '</td><td>' + esc(r.trip) + '</td><td>' + esc(r.kont) + '</td><td>' + esc(r.produk) + '</td><td>' + esc(r.barcode || r.sku) + '</td><td><b>' + r.qty + '</b></td><td>' + esc(r.pic) + '</td><td>' +
+  return '<tr><td>' + esc(r.tgl) + '</td><td>' + esc(r.jam) + '</td><td>' + esc(r.trip) + '</td><td>' + esc(r.kont) + '</td><td>' + esc(r.produk) + '</td><td>' + esc(r.barcode || r.sku) + '</td><td><b>' + r.qty + '</b></td><td>' + esc(r.pic) + '</td><td class="ct">' + esc(r.catatan) + '</td><td>' +
     (nF ? '<button onclick="openViewer(' + i + ',0)">📷 ' + nF + '</button>' : '') + (nV ? '<button onclick="openViewer(' + i + ',' + nF + ')">🎬 ' + nV + '</button>' : '') + '</td></tr>';
 }
 function lagi() {
@@ -358,7 +361,7 @@ function vwRender() {
     (VW.s.length > 1 ? '<button class="nv l" onclick="vwGo(-1)">‹</button><button class="nv r" onclick="vwGo(1)">›</button>' : '');
   $('ctr').textContent = (VW.i + 1) + ' / ' + VW.s.length + (s.t === 'v' ? ' · Video' : ' · Foto');
   $('cap').innerHTML = '<b>' + esc(r.produk) + '</b><div class="tg"><span>' + esc(r.trip) + '</span><span>' + esc(r.kont) + '</span><span>Qty ' + r.qty + '</span></div>' +
-    'PIC ' + esc(r.pic) + ' · ' + esc(r.tgl) + ' ' + esc(r.jam);
+    'PIC ' + esc(r.pic) + ' · ' + esc(r.tgl) + ' ' + esc(r.jam) + (r.catatan ? '<br>📝 ' + esc(r.catatan) : '');
   $('cap').style.display = s.t === 'v' ? 'none' : '';
 }
 function vwGo(n) { VW.i = (VW.i + n + VW.s.length) % VW.s.length; vwRender(); }
@@ -388,7 +391,7 @@ function openReels() {
   $('feed').innerHTML = items.map((x, k) =>
     '<section class="sl" data-k="' + k + '" data-t="' + x.s.t + '" data-id="' + x.s.id + '">' +
     (x.s.t === 'f' ? imgTag(x.s.id, 1600, k > 1 ? 'loading="lazy"' : '') : '<div class="vf"></div><div class="hint">Memuat video...</div>') +
-    '<div class="cap"><b>' + esc(x.r.produk) + '</b><div class="tg"><span>' + esc(x.r.trip) + '</span><span>' + esc(x.r.kont) + '</span><span>Qty ' + x.r.qty + '</span></div>PIC ' + esc(x.r.pic) + ' · ' + esc(x.r.tgl) + ' ' + esc(x.r.jam) + '</div></section>').join('');
+    '<div class="cap"><b>' + esc(x.r.produk) + '</b><div class="tg"><span>' + esc(x.r.trip) + '</span><span>' + esc(x.r.kont) + '</span><span>Qty ' + x.r.qty + '</span></div>PIC ' + esc(x.r.pic) + ' · ' + esc(x.r.tgl) + ' ' + esc(x.r.jam) + (x.r.catatan ? '<br>📝 ' + esc(x.r.catatan) : '') + '</div></section>').join('');
   if (IO) IO.disconnect();
   IO = new IntersectionObserver(es => es.forEach(e => {      // video dimuat hanya saat sedang terlihat
     const el = e.target; if (el.dataset.t !== 'v') return;
@@ -424,14 +427,14 @@ function loadXLSX() {
     document.head.appendChild(s);
   });
 }
-const HEAD = ['Tanggal', 'Jam', 'PIC', 'Trip', 'No Kontener/Dus/Karung', 'Barcode', 'SKU', 'Nama Produk', 'Stok Sistem', 'Qty Retur', 'Link Foto', 'Link Video'];
+const HEAD = ['Tanggal', 'Jam', 'PIC', 'Trip', 'No Kontener/Dus/Karung', 'Barcode', 'SKU', 'Nama Produk', 'Stok Sistem', 'Qty Retur', 'Link Foto', 'Link Video', 'Catatan'];
 function aoa(rows) {
   return [HEAD].concat(rows.slice().reverse().map(r => [r.tgl, r.jam, r.pic, r.trip, r.kont, r.barcode, r.sku, r.produk, r.stok, r.qty,
-    r.foto.map(gview).join('\n'), r.video.map(gview).join('\n')]));
+    r.foto.map(gview).join('\n'), r.video.map(gview).join('\n'), r.catatan || '']));
 }
 function sheetOf(rows) {
   const ws = XLSX.utils.aoa_to_sheet(aoa(rows));
-  ws['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 9 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 46 }, { wch: 11 }, { wch: 10 }, { wch: 46 }, { wch: 46 }];
+  ws['!cols'] = [{ wch: 12 }, { wch: 10 }, { wch: 14 }, { wch: 9 }, { wch: 18 }, { wch: 16 }, { wch: 16 }, { wch: 46 }, { wch: 11 }, { wch: 10 }, { wch: 46 }, { wch: 46 }, { wch: 40 }];
   ws['!freeze'] = { xSplit: 0, ySplit: 1 };
   return ws;
 }
