@@ -271,7 +271,10 @@ function terapkan(rows) { DATA = rows; renderStats(); renderChips(); filter(); }
 /* ---------- statistik & filter ---------- */
 function tripList() {
   const set = {}; DATA.forEach(r => { if (r.trip) set[r.trip] = (set[r.trip] || 0) + 1; });
-  return Object.keys(set).sort((a, b) => parseInt(a.replace(/\D/g, '')) - parseInt(b.replace(/\D/g, ''))).map(t => ({ t: t, n: set[t] }));
+  return Object.keys(set).sort((a, b) => {
+    const g = t => (t.indexOf('TRIP') === 0 ? 0 : t.indexOf('RETURAN') === 0 ? 1 : 2);
+    return g(a) - g(b) || (parseInt(a.replace(/\D/g, '')) || 0) - (parseInt(b.replace(/\D/g, '')) || 0);
+  }).map(t => ({ t: t, n: set[t] }));
 }
 function renderStats() {
   const q = DATA.reduce((a, r) => a + r.qty, 0), last = DATA[0];
