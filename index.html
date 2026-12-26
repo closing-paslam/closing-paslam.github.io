@@ -34,6 +34,11 @@
   .menu small{color:var(--mut)}
   .menu hr{border:0;border-top:1px solid var(--bd);margin:4px 0}
 
+  .live{display:inline-flex;align-items:center;gap:6px;margin-left:8px;font-size:11px;background:rgba(255,255,255,.18);padding:2px 9px;border-radius:999px;white-space:nowrap}
+  .live i{width:7px;height:7px;border-radius:50%;background:#4cf08a;animation:pl 1.6s infinite}
+  @keyframes pl{50%{opacity:.25}}
+  .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(30px);background:#0b2a4a;color:#fff;padding:10px 18px;border-radius:999px;font-size:13.5px;opacity:0;pointer-events:none;transition:.35s;z-index:60}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   /* statistik */
   .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:-52px}
   .st{background:var(--card);border-radius:14px;padding:16px;border:1px solid var(--bd);box-shadow:0 4px 14px rgba(11,42,74,.07)}
@@ -148,7 +153,7 @@ const NAMA_SITUS = 'PASLAM';
     <div class="row">
       <div class="brand">
         <div class="logo">P</div>
-        <div><h1>DATA RETUR BARANG</h1><p>Bukti foto &amp; video retur toko ke gudang</p></div>
+        <div><h1>DATA RETUR BARANG</h1><p>Bukti foto &amp; video retur toko ke gudang <span class="live"><i></i>Diperbarui otomatis</span></p></div>
       </div>
       <div class="acts">
         <button class="btn" onclick="muat()">↻ Muat ulang</button>
@@ -179,6 +184,8 @@ const NAMA_SITUS = 'PASLAM';
     <footer>© <span id="yr"></span> <span id="nm"></span> · Data diperbarui otomatis dari sistem retur</footer>
   </div>
 </div>
+
+<div class="toast" id="toast"></div>
 
 <!-- pemutar layar penuh -->
 <div class="ov hide" id="vw">
@@ -211,6 +218,7 @@ const NAMA_SITUS = 'PASLAM';
 <script>
 const PER = 24;
 let DATA = [], VIEW = [], TRIP = '', MODE = 'kartu', SHOWN = 0, PW = sessionStorage.getItem('pw') || '', TQ = null;
+let LASTV = '', LASTFULL = 0, TICKING = false;
 let VW = { r: null, s: [], i: 0 }, OVSTATE = false, IO = null;
 
 const $ = id => document.getElementById(id);
@@ -251,7 +259,7 @@ async function unlock() {
   try {
     const r = await api({ api: 'data', pw: PW });
     if (!r.ok) { show('lockErr', true); return; }
-    sessionStorage.setItem('pw', PW); show('vLock', false); terapkan(r.rows); show('vMain', true);
+    sessionStorage.setItem('pw', PW); show('vLock', false); LASTV = r.v || ''; LASTFULL = Date.now(); terapkan(r.rows); show('vMain', true);
   } catch (e) { $('lockErr').textContent = e.message; show('lockErr', true); }
 }
 async function muat() {
@@ -263,10 +271,37 @@ async function muat() {
       if (r.error === 'SANDI_SALAH') { sessionStorage.removeItem('pw'); PW = ''; show('vMain', false); show('vLock', true); return; }
       throw new Error(r.error);
     }
-    terapkan(r.rows);
+    LASTV = r.v || ''; LASTFULL = Date.now(); terapkan(r.rows);
   } catch (e) { fatal('Gagal memuat data', esc(e.message)); }
 }
 function terapkan(rows) { DATA = rows; renderStats(); renderChips(); filter(); }
+
+/* ---------- pembaruan langsung (tanpa refresh) ---------- */
+function toast(t) { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2200); }
+async function segarkan() {
+  try {
+    const r = await api({ api: 'data', pw: PW });
+    if (!r.ok) return;
+    LASTV = r.v || ''; LASTFULL = Date.now();
+    const keep = SHOWN, y = window.scrollY;
+    DATA = r.rows; renderStats(); renderChips(); filter();
+    while (SHOWN < keep && SHOWN < VIEW.length) lagi();     // pertahankan jumlah kartu yang sudah terbuka
+    window.scrollTo(0, y);
+    toast('Data diperbarui');
+  } catch (e) { /* abaikan, coba lagi di putaran berikutnya */ }
+}
+async function tick() {
+  if (TICKING || document.hidden || $('vMain').classList.contains('hide')) return;
+  if (!$('vw').classList.contains('hide') || !$('rl').classList.contains('hide')) return;   // jangan ganggu pemutar foto/video
+  TICKING = true;
+  try {
+    const v = await api({ api: 'ver' });
+    if (v.ok && (v.v !== LASTV || Date.now() - LASTFULL > 300000)) await segarkan();
+  } catch (e) {}
+  TICKING = false;
+}
+setInterval(tick, 15000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
 
 /* ---------- statistik & filter ---------- */
 function tripList() {
